@@ -12,7 +12,10 @@ class StateController extends Controller
      */
     public function index()
     {
-        //
+
+        $states = State::paginate(10);;
+        return view('state.index', compact('states'));
+
     }
 
     /**
@@ -20,7 +23,8 @@ class StateController extends Controller
      */
     public function create()
     {
-        //
+        return view('state.create');
+
     }
 
     /**
@@ -28,7 +32,16 @@ class StateController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|unique:states|max:255',
+            'code' => 'nullable|string|max:10',
+        ]);
+
+        State::create($validated);
+
+        return redirect()
+            ->route('state.index')
+            ->with('success', 'State created successfully.');
     }
 
     /**
@@ -44,7 +57,8 @@ class StateController extends Controller
      */
     public function edit(State $state)
     {
-        //
+        return view('state.edit', compact('state'));
+
     }
 
     /**
@@ -52,7 +66,15 @@ class StateController extends Controller
      */
     public function update(Request $request, State $state)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:states,name,' . $state->id,
+        ]);
+
+        $state->update($validated);
+
+        return redirect()
+            ->route('states.index')
+            ->with('success', 'State updated successfully.');
     }
 
     /**
@@ -60,6 +82,10 @@ class StateController extends Controller
      */
     public function destroy(State $state)
     {
-        //
+        $state->delete();
+
+        return redirect()
+            ->route('states.index')
+            ->with('success', 'State deleted successfully.');
     }
 }
